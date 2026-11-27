@@ -16,7 +16,6 @@ import struct
 import subprocess
 import sys
 import tempfile
-from typing import Optional
 
 from offspot_runtime.__about__ import __version__
 from offspot_runtime.checks import is_valid_ap_config, is_valid_ipv4
@@ -162,7 +161,7 @@ def is_using_brcm43445(interface: str) -> bool:
                 != value
             ):
                 return False
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.error(f"Failed to read wlan0 {fname}: {exc}")
             return False
 
@@ -170,10 +169,7 @@ def is_using_brcm43445(interface: str) -> bool:
     driver_holder_dir = pathlib.Path(
         f"/sys/class/net/{interface}/device/driver/module/holders/brcmfmac_wcc"
     )
-    if not driver_holder_dir.exists() or not driver_holder_dir.is_dir():
-        return False
-
-    return True
+    return not (not driver_holder_dir.exists() or not driver_holder_dir.is_dir())
 
 
 def get_ip_address(interface: str) -> str:
@@ -189,7 +185,7 @@ def get_ip_address(interface: str) -> str:
     )
 
 
-def set_ip_address(interface: str, address: str, netmask: Optional[str] = None):
+def set_ip_address(interface: str, address: str, netmask: str | None = None):
     """assign static IPv4 address to interface"""
     netmask = netmask or "255.255.255.0"
     INTERFACES_PATH.write_text(
@@ -311,13 +307,14 @@ def write_dnsmasq_conf(dnsmasq_conf_path: pathlib.Path, **kwargs) -> int:
     kwargs["welcome_fqdn"] = f"{kwargs['welcome_domain']}.{kwargs['tld']}"
 
     # write to a temp file and check syntax first
-    temp_conf = pathlib.Path(tempfile.NamedTemporaryFile(suffix=".conf").name)
-    temp_conf.write_text(DNSMASQ_CONF_TEMPLATE.format(**kwargs))
-    if simple_run(["/usr/sbin/dnsmasq", "--test", "-C", str(temp_conf)]) != 0:
-        return 1
+    with tempfile.NamedTemporaryFile(suffix=".conf") as tmp:
+        temp_conf = pathlib.Path(tmp.name)
+        temp_conf.write_text(DNSMASQ_CONF_TEMPLATE.format(**kwargs))
+        if simple_run(["/usr/sbin/dnsmasq", "--test", "-C", str(temp_conf)]) != 0:
+            return 1
 
-    ensure_folder(dnsmasq_conf_path.parent)
-    shutil.move(temp_conf, dnsmasq_conf_path)
+        ensure_folder(dnsmasq_conf_path.parent)
+        shutil.move(temp_conf, dnsmasq_conf_path)
     return 0
 
 
@@ -497,10 +494,13 @@ def main(**kwargs) -> int:
         logger.debug("forwarding disabling requested")
 
     # not spoofing nor auto-spoof, make sure auto-spoof is disabled
-    if not kwargs["spoof"] and not kwargs["auto_spoof"]:
-        if install_dnsmasq_spoof_service(remove=True) != 0:
-            fail_error("failed to remove auto-spoof toggle")
-            logger.debug("auto-spoof toggle removed")
+    if (
+        not kwargs["spoof"]
+        and not kwargs["auto_spoof"]
+        and install_dnsmasq_spoof_service(remove=True) != 0
+    ):
+        fail_error("failed to remove auto-spoof toggle")
+        logger.debug("auto-spoof toggle removed")
     # install auto-spoof units
     if kwargs["auto_spoof"]:
         if install_dnsmasq_spoof_service(remove=False) != 0:
@@ -698,7 +698,7 @@ def entrypoint():
         sys.exit(main(**kwargs))
     except Exception as exc:
         if Config.debug:
-            logger.exception(exc)
+            logger.exception("Error")
         else:
             logger.error(exc)
         sys.exit(1)

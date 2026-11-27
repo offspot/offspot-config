@@ -1,4 +1,3 @@
-
 import pytest  # pyright: ignore [reportMissingImports]
 from yaml import SafeLoader as Loader
 from yaml import load as yaml_load
@@ -678,9 +677,7 @@ def test_port_in_range_api():
         ("8000-8100", 80, False),
     ],
 )
-def test_port_in_range(
-    range_or_port: str, expected: str | int, should_pass: bool
-):
+def test_port_in_range(range_or_port: str, expected: str | int, should_pass: bool):
     assert port_in_range(range_or_port, expected=expected) == should_pass
 
 

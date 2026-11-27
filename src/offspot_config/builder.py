@@ -1018,7 +1018,6 @@ class ConfigBuilder:
 
     def render(self) -> str:
         """compute config based on requests"""
-        ...
 
         # add original branding so apps can rely on it
         self.ensure_host_path(ORIGINAL_BRANDING_PATH)

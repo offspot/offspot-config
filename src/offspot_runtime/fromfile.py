@@ -200,7 +200,7 @@ class Handlers:
         command = get_runtime_bin("firmware")
         if Config.debug:
             command += ["--debug"]
-        for key in FIRMWARES.keys():
+        for key in FIRMWARES:
             if item.get(key):
                 command += [f"--{key}", item.get(key)]
 
@@ -270,7 +270,7 @@ def main(config_path) -> int:
 
     try:
         config = yaml_load(config_path.read_text()) or {}
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         logger.critical(
             colored(f"Unable to read/parse YAML config at {config_path}: {exc}", "red")
         )
@@ -303,17 +303,15 @@ def main(config_path) -> int:
                     colored("Mandatory reboot requested. rebooting now.", "red")
                 )
                 simple_run(["/usr/sbin/shutdown", "-r", "now"])
-        elif key == "ap":
-            if start_ap_stack() != 0:
-                has_error = True
+        elif key == "ap" and start_ap_stack() != 0:
+            has_error = True
 
         # start and validate docker-compose
-        if key == "containers":
+        if key == "containers" and start_containers_stack() != 0:
             # stop the loop (dont start WiFi) if containers failed to start
-            if start_containers_stack() != 0:
-                logger.critical(colored("Failed to start docker compose", "red"))
-                has_error = True
-                break
+            logger.critical(colored("Failed to start docker compose", "red"))
+            has_error = True
+            break
 
     if has_error:
         return 1
@@ -339,7 +337,7 @@ def record_to_latest(key: str, payload: dict[str, Any]):
         logger.error(
             f"Unable to record “latest” update for {key}: {type(exc).__name__} {exc!s}"
         )
-        logger.exception(exc)
+        logger.exception("Error")
 
 
 def entrypoint():
@@ -359,7 +357,7 @@ def entrypoint():
         sys.exit(main(**kwargs))
     except Exception as exc:
         if Config.debug:
-            logger.exception(exc)
+            logger.exception("Error")
         else:
             logger.error(exc)
         sys.exit(1)

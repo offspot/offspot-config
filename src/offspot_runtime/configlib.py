@@ -5,9 +5,8 @@ import pathlib
 import re
 import subprocess
 import sys
-from typing import Any, NamedTuple
+from typing import NamedTuple
 
-import humanfriendly
 from attrs import define, field
 
 from offspot_config.utils.yaml import yaml_load
@@ -83,9 +82,7 @@ def warn_unless_root():
         Config.logger.warning(f"you are not root! uid={os.getuid()}")
 
 
-def simple_run(
-    command: list[str], stdin: str | None = None, *, failsafe: bool = False
-):
+def simple_run(command: list[str], stdin: str | None = None, *, failsafe: bool = False):
     """returncode from running passed command, optionnaly passing str as stdin"""
     Config.logger.debug(f"{command=}")
     try:
@@ -230,7 +227,7 @@ def get_nb_running_containers() -> int:
                 "--format",
                 "json",
                 "--status",
-                "running"
+                "running",
             ],
             text=True,
             capture_output=True,
