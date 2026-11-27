@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - [firmware] `brcmfmac_wcc` module added to modprobe for it's not loaded otherwise on trixie
+- New /data/instance storage point for instance-specific storage (settings, etc)
 
 ### Fixed
 

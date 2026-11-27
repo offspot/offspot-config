@@ -4,6 +4,7 @@ import pathlib
 import shutil
 
 DATA_PART_PATH: pathlib.Path = pathlib.Path("/data")
+INSTANCE_STORAGE_PATH: pathlib.Path = DATA_PART_PATH / "instance"
 CONTENT_TARGET_PATH: pathlib.Path = DATA_PART_PATH / "contents"
 SUPPORTED_UNPACKING_FORMATS: list[str] = [f[0] for f in shutil.get_unpack_formats()]
 # based on aria2c v1.37.0 static binary
@@ -66,3 +67,8 @@ POST_EXPANSION_UNWANTED_PATTERNS = (
     "*.lnk",
 )
 INTERNAL_BRANDING_PATH = pathlib.Path(__file__).with_name("branding")
+BRIDGE_SOCKET = pathlib.Path("/run/offspot/mekhenet.sock")
+OFFSPOT_CONFIG_PATH = pathlib.Path("/boot/firmware/offspot.yaml")
+LATEST_CONFIG_PATH = pathlib.Path("/etc/offspot/latest.yaml")
+DOCKER_COMPOSE_PATH = pathlib.Path("/etc/docker/compose.yml")
+HOSTAPD_CONF_PATH = pathlib.Path("/etc/hostapd/hostapd.conf")

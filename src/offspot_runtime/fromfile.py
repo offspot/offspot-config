@@ -12,6 +12,7 @@ import sys
 import time
 from typing import Any
 
+from offspot_config.constants import LATEST_CONFIG_PATH
 from offspot_config.utils.yaml import yaml_dump, yaml_load
 from offspot_runtime.__about__ import __version__
 from offspot_runtime.checks import FIRMWARES
@@ -32,8 +33,6 @@ from offspot_runtime.configlib import (
 )
 
 NAME = pathlib.Path(__file__).stem
-DEFAULT_CONFIG_PATH = pathlib.Path("/boot/firmware/offspot.yaml")
-LATEST_CONFIG_PATH = pathlib.Path("/etc/offspot/latest.yaml")
 Config.init(NAME)
 logger = Config.logger
 banner = """# This file allows changing this Offspot's configuration on boot.
