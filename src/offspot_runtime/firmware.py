@@ -3,10 +3,8 @@
 """Sets machine's WiFi firmware(s) to use"""
 
 import argparse
-import logging
 import pathlib
 import sys
-from typing import Optional
 
 from offspot_runtime.__about__ import __version__
 from offspot_runtime.checks import FIRMWARES, is_valid_firmware_for
@@ -76,10 +74,10 @@ logger = Config.logger
 
 
 def main(
-    brcm43455: Optional[str] = "",
-    brcm43430: Optional[str] = "",
+    brcm43455: str | None = "",
+    brcm43430: str | None = "",
 ) -> int:
-    logging.info("Configuring WiFi Firmware")
+    logger.info("Configuring WiFi Firmware")
     warn_unless_root()
 
     if brcm43455:
@@ -93,6 +91,7 @@ def main(
             fail_invalid(check.help_text)
 
     changed: bool = False
+    requested_brcmfmac: bool = False
 
     if brcm43455:
         for file in MATRIX["brcm43455"]:
@@ -107,6 +106,7 @@ def main(
             current_firmware.unlink(missing_ok=True)
             current_firmware.symlink_to(new_firmware)
             changed = True
+            requested_brcmfmac |= file["candidates"][brcm43455].startswith("brcmfmac")
 
     if brcm43430:
         for file in MATRIX["brcm43430"]:
@@ -121,8 +121,16 @@ def main(
             current_firmware.unlink(missing_ok=True)
             current_firmware.symlink_to(new_firmware)
             changed = True
+            requested_brcmfmac |= file["candidates"][brcm43430].startswith("brcmfmac")
 
     if changed:
+        # make sure to request brcmfmac_wcc (Broadcom version) module load
+        # otherwise it will only use the _cyw (Cypress) version
+        modprobe_path = pathlib.Path("/etc/modules-load.d/brcmfmac.conf")
+        if requested_brcmfmac:
+            modprobe_path.write_text("brcmfmac_wcc\nbrcmfmac\nbrcmutil")
+        else:
+            modprobe_path.unlink()
         Config.logger.info(colored("WiFi firmware updated", "green"))
         return 100  # request reboot
 
@@ -160,7 +168,7 @@ def entrypoint():
         sys.exit(main(**kwargs))
     except Exception as exc:
         if Config.debug:
-            logger.exception(exc)
+            logger.exception("Error")
         else:
             logger.error(exc)
         sys.exit(1)

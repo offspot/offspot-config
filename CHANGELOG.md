@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Support for Python 3.11 and 3.12 (now based on Trixie)
 
+### Added
+
+- [firmware] `brcmfmac_wcc` module added to modprobe for it's not loaded otherwise on trixie
+
 ### Fixed
 
 - No WiFi on systems with battery flashed months after image is built #56
