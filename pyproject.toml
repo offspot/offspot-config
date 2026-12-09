@@ -70,6 +70,7 @@ offspot-runtime-config-timezone = "offspot_runtime.timezone:entrypoint"
 offspot-runtime-config-fromfile = "offspot_runtime.fromfile:entrypoint"
 toggle-dnsmasq-spoof = "offspot_runtime.dnsmasqspoof:entrypoint"
 offspot-runtime-config-firmware = "offspot_runtime.firmware:entrypoint"
+offspot-runtime-config-wifi = "offspot_runtime.wifi:entrypoint"
 
 [tool.hatch.version]
 path = "src/offspot_runtime/__about__.py"
