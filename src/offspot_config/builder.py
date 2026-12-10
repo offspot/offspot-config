@@ -61,9 +61,9 @@ KIWIX_ZIM_LOAD_BALANCER_URL = "https://download.kiwix.org/zim/"
 # data source for “internal images” (out of catalog)
 INTERNAL_IMAGES = {
     "captive-portal": {
-        "source": "ghcr.io/offspot/captive-portal:1.6.1",
-        "filesize": 169574400,
-        "fullsize": 169506325,
+        "source": "ghcr.io/offspot/captive-portal:1.6.2",
+        "filesize": 177254400,
+        "fullsize": 177188739,
     },
     "dashboard": {
         "source": "ghcr.io/offspot/dashboard:1.7.0",
@@ -71,19 +71,19 @@ INTERNAL_IMAGES = {
         "fullsize": 169080134,
     },
     "adminui": {
-        "source": "ghcr.io/offspot/adminui:1.4.2",
-        "filesize": 207656960,
-        "fullsize": 207579103,
+        "source": "ghcr.io/offspot/adminui:1.5.2",
+        "filesize": 236830720,
+        "fullsize": 236752764,
     },
     "file-browser": {
-        "source": "ghcr.io/offspot/file-browser:1.2",
-        "filesize": 14469120,
-        "fullsize": 14436017,
+        "source": "ghcr.io/offspot/file-browser:1.3",
+        "filesize": 18575360,
+        "fullsize": 18545324,
     },
     "hwclock": {
-        "source": "ghcr.io/offspot/hwclock:1.3",
-        "filesize": 57620480,
-        "fullsize": 57585752,
+        "source": "ghcr.io/offspot/hwclock:1.4",
+        "filesize": 64491520,
+        "fullsize": 64461341,
     },
     "kiwix-serve": {
         "source": "ghcr.io/offspot/kiwix-serve:3.8.2_1",
@@ -96,9 +96,9 @@ INTERNAL_IMAGES = {
         "fullsize": 154277513,
     },
     "reverse-proxy": {
-        "source": "ghcr.io/offspot/reverse-proxy:1.13",
-        "filesize": 118056960,
-        "fullsize": 117982354,
+        "source": "ghcr.io/offspot/reverse-proxy:1.14.1",
+        "filesize": 123863040,
+        "fullsize": 123790300,
     },
 }
 

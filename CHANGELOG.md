@@ -17,6 +17,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New /data/instance storage point for instance-specific storage (settings, etc)
 - [runtime] `offspot-runtime-config-wifi` script to update WiFi conf only (not all AP)
 
+### Changed
+
+- [builder] Using captive-portal 1.6.2 with health check
+- [builder] Using adminui 1.5.2 with health check
+- [builder] Using file-browser 1.3 with health check
+- [builder] Using hwclock 1.4 with health check
+- [builder] Using reverse-proxy 1.14.1 with health check
+- [builder] Using file-manager 1.5 with health check
+- [builder] Using magoe 1.2 with health check
+
 ### Fixed
 
 - No WiFi on systems with battery flashed months after image is built #56

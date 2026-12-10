@@ -29,9 +29,9 @@
             "files"
         ],
         "icon_url": "https://drive.hotspot.kiwix.org/edupi/edupi.png",
-        "image": "ghcr.io/offspot/file-manager:1.4",
-        "image_filesize": 41615360,
-        "image_fullsize": 41558268,
+        "image": "ghcr.io/offspot/file-manager:1.5",
+        "image_filesize": 48773120,
+        "image_fullsize": 48707265,
         "environ": {
             "APP_URL": "http://${PACKAGE_FQDN}",
             "ACCESS_MODE": "mixed"
@@ -182,9 +182,9 @@
             "fra"
         ],
         "tags": [],
-        "image": "ghcr.io/offspot/magoe:1.1",
-        "image_filesize": 49295360,
-        "image_fullsize": 49252894,
+        "image": "ghcr.io/offspot/magoe:1.2",
+        "image_filesize": 49602560,
+        "image_fullsize": 49557561,
         "environ": {
             "MAGOE_URL": "http://${PACKAGE_FQDN}"
         },
