@@ -6,6 +6,7 @@ from offspot_runtime.checks import (
     CheckResponse,
     is_valid_5ghz_wifi_channel,
     is_valid_24ghz_wifi_channel,
+    is_valid_admin_password,
     is_valid_ap_config,
     is_valid_compose,
     is_valid_dhcp_range,
@@ -74,6 +75,30 @@ def test_timezones(timezone: str, should_pass: bool):
 )
 def test_hostnames(hostname: str, should_pass: bool):
     check = is_valid_hostname(hostname)
+    assert check.passed == should_pass
+
+
+@pytest.mark.parametrize(
+    "password, should_pass",
+    [
+        (1, False),
+        ("", False),
+        ("1", True),
+        ("kiwix", True),
+        ("kiwix+", False),
+        ("my lab", False),
+        ("not/a/folder", False),
+        ("this.is.good", True),
+        ("this-is.also-ok.right", True),
+        ("underscore_aint", True),
+        ("underscore_aint.-", True),
+        ("underscore_aint-underscore_aint", True),
+        ("underscore_aint--underscore_aint", False),
+    ],
+)
+def test_admin_pass(password: str, should_pass: bool):
+    check = is_valid_admin_password(password)
+    print(check.passed, check.help_text)
     assert check.passed == should_pass
 
 

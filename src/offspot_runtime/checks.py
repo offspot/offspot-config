@@ -14,6 +14,7 @@ RE_SSID = re.compile(r'^[^!#;+\]/"\t][^+\]/"\t]{0,31}$')
 RE_PASSPHRASE = re.compile(r"^[\u0020-\u007e]{8,63}$")  # Basic Latin
 RE_IFACE_NAME = re.compile(r"^[a-z][a-z0-9]+[0-9]+$")
 RE_COUNTRY_CODE = re.compile(r"[a-zA-Z]{2}")
+RE_ADMIN_PASSWORD = re.compile(r"^[a-zA-Z0-9\-\_\.]{1,31}$")
 FIRMWARES = {  # chipset: firmwares list
     "brcm43455": [
         "raspios",
@@ -616,4 +617,20 @@ def is_valid_firmware_for(chipset: str, firmware: str) -> CheckResponse:
             False, "Incorrect firmware “{firmware}” for {chipset} chipset"
         )
 
+    return CheckResponse(True)
+
+
+def is_valid_admin_password(password: str) -> CheckResponse:
+    """whether password is valid for hotspot admin"""
+
+    if not isinstance(password, str):
+        return CheckResponse(False, "Incorrect type")
+
+    if not password.strip():
+        return CheckResponse(False, "Admin password must be visible")
+
+    if not RE_ADMIN_PASSWORD.match(password):
+        return CheckResponse(
+            False, "Invalid password. Only letters, digits, dot, hyphen and underscore"
+        )
     return CheckResponse(True)
