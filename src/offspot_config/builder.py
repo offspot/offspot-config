@@ -74,9 +74,9 @@ INTERNAL_IMAGES = {
         "fullsize": 169080134,
     },
     "adminui": {
-        "source": "ghcr.io/offspot/adminui:1.5.2",
-        "filesize": 236830720,
-        "fullsize": 236752764,
+        "source": "ghcr.io/offspot/adminui:1.5.3",
+        "filesize": 239431680,
+        "fullsize": 239353212,
     },
     "file-browser": {
         "source": "ghcr.io/offspot/file-browser:1.3",
