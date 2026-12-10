@@ -9,6 +9,7 @@ from offspot_config.catalog import app_catalog, get_app_path
 from offspot_config.constants import (
     CONTENT_TARGET_PATH,
     DATA_PART_PATH,
+    INSTANCE_STORAGE_PATH,
     INTERNAL_BRANDING_PATH,
 )
 from offspot_config.inputs.base import BaseConfig
@@ -37,6 +38,8 @@ ZIMDL_PREFIX = "zim-download"
 KIWIX_PREFIX = "browse"
 # service subdomain for adminui
 ADMIN_PREFIX = "admin"
+# service subdomain for content-filter
+FILTER_PREFIX = "filter"
 # on-host path to dashboard config
 DASHBOARD_CONFIG_PATH = CONTENT_TARGET_PATH / "dashboard.yaml"
 # on-host metrics persistent data folder
@@ -99,6 +102,11 @@ INTERNAL_IMAGES = {
         "source": "ghcr.io/offspot/reverse-proxy:1.14.1",
         "filesize": 123863040,
         "fullsize": 123790300,
+    },
+    "contentfilter": {
+        "source": "ghcr.io/offspot/content-filter:1.2",
+        "filesize": 210534400,
+        "fullsize": 210424292,
     },
 }
 
@@ -204,6 +212,7 @@ class ConfigBuilder:
         self.with_kiwixserve: bool = False
         self.with_files: bool = False
         self.with_reverseproxy: bool = False
+        self.with_contentfilter: bool = False
         self.with_dashboard: bool = False
         self.with_adminui: bool = False
         self.with_captive_portal: bool = False
@@ -228,13 +237,16 @@ class ConfigBuilder:
         self.config["output"]["size"] = size
 
     def ensure_host_path(self, path: Path):
-        if path not in self.touched_path:
-            self.touched_path.add(path)
+        self.ensure_host_file(path / ".touch")
+
+    def ensure_host_file(self, path: Path, *, content: str = "-"):
+        if path.parent not in self.touched_path:
+            self.touched_path.add(path.parent)
 
             self.add_file(
-                url_or_content="-",
-                to=f"{path}/.touch",
-                size=1,
+                url_or_content=content,
+                to=f"{path!s}",
+                size=len(content),
                 via="direct",
                 is_url=False,
             )
@@ -488,7 +500,79 @@ class ConfigBuilder:
                     "read_only": True,
                 },
             ],
+            "healthcheck": {
+                "test": ["CMD", "curl", "-f", "http://localhost:2020/config/"],
+                "interval": "5s",
+                "timeout": "2s",
+                "retries": 5,
+                "start_period": "5s",
+                # not supported by podman otherwise we'd set a longer interval
+                # "start_interval": "2s",
+            },
         }
+
+    def add_contentfilter(self):
+        if self.with_contentfilter:
+            return
+        else:
+            self.add_reverseproxy()
+
+        image = get_internal_image("contentfilter")
+        self.config["oci_images"].add(image)
+
+        host_path = INSTANCE_STORAGE_PATH / "content-filter"
+        container_data_path = Path("/data")
+
+        # add to compose
+        self.compose["services"]["contentfilter"] = {
+            "image": image.source,
+            "container_name": "content-filter",
+            "pull_policy": "never",
+            "restart": "unless-stopped",
+            "expose": ["80"],
+            # READYNESS PROBE on reverse
+            "environment": {
+                "DATABASE_PATH": str(container_data_path / "urls.json"),
+                "REVERSE_PROXY": "caddy_live",
+                "FILTER_RESPECTS_SCHEME": "N",
+                "FILTER_RESPECTS_HOST": "Y",
+                "CADDY_ADMIN_URL": "http://reverse-proxy:2020",
+                "CADDY_SERVER_NAME": "srv1",
+                "ADMIN_USERNAME": self.environ.get("ADMIN_USERNAME", ""),
+                "ADMIN_PASSWORD": self.environ.get("ADMIN_PASSWORD", ""),
+                "FILTER_KIWIX_TWEAK_DOMAIN": f"{KIWIX_PREFIX}.{self.fqdn}",
+                # we dont allow blocking URLs on dashboard, nor the admin or content-filter itself.
+                # that would prevent the hotspot from running or fixing it
+                "FILTER_PROTECTED_HOSTS": f"{self.fqdn},{ADMIN_PREFIX}.{self.fqdn},{FILTER_PREFIX}.{self.fqdn},",
+            },
+            "volumes": [
+                # mandates presence of this file on host (prob. not present)
+                {
+                    "type": "bind",
+                    "source": str(host_path),
+                    "target": str(container_data_path),
+                    "read_only": False,
+                },
+                {
+                    "type": "bind",
+                    "source": BRANDING_PATH,
+                    "target": "/var/www/static/branding",
+                    "read_only": True,
+                },
+                {
+                    "type": "bind",
+                    "source": ORIGINAL_BRANDING_PATH,
+                    "target": "/var/www/offspot.branding",
+                    "read_only": True,
+                },
+            ],
+            # reverse-proxy must be up and running for rules to be reapplied
+            # on content-filter start
+            "depends_on": {"reverse-proxy": {"condition": "service_healthy"}},
+        }
+
+        self.ensure_host_file(host_path / "urls.json", content="[]")
+        self.reversed_services.add(f"{FILTER_PREFIX}:contentfilter")
 
     def add_captive_portal(self):
         """enable captive-portal feature. WARN: check doc if you use custom network"""

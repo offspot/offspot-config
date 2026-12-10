@@ -1,22 +1,5 @@
 [
     {
-        "ident": "contentfilter.offspot.kiwix.org",
-        "domain": "contentfilter",
-        "kind": "app",
-        "title": "Content Filter",
-        "description": "Manage URLs to filter out from this instance",
-        "languages": [
-            "eng"
-        ],
-        "tags": [
-            "admin"
-        ],
-        "icon_url": "https://drive.hotspot.kiwix.org/content-filter/content-filter.png",
-        "image": "ghcr.io/offspot/content-filter:1.0",
-        "image_filesize": 506767360,
-        "image_fullsize": 506645965
-    },
-    {
         "ident": "file-manager.offspot.kiwix.org",
         "domain": "resources",
         "kind": "app",
