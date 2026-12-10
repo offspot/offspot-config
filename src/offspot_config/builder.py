@@ -150,7 +150,7 @@ class ConfigBuilder:
         wifi_profile: str | None = None,
         ssid: str | None = "my-offspot",
         passphrase: str | None = None,
-        timezone: str | None = "UTC",  # noqa: ARG002
+        timezone: str | None = "UTC",
         as_gateway: bool | None = False,
         environ: dict[str, str] | None = None,
         write_config: bool | None = False,
@@ -168,11 +168,11 @@ class ConfigBuilder:
             "write_config": write_config,
             "offspot": {
                 "timezone": "UTC",
-                "hostname": domain,
+                "hostname": domain.lower() if domain else None,
                 "ethernet": {"type": "dhcp"},
                 "ap": {
-                    "domain": domain,
-                    "welcome": welcome_domain,
+                    "domain": domain.lower() if domain else None,
+                    "welcome": welcome_domain.lower() if welcome_domain else None,
                     "tld": tld,
                     "ssid": ssid,
                     "passphrase": passphrase,
@@ -467,8 +467,8 @@ class ConfigBuilder:
             "environment": {
                 "FQDN": self.fqdn,
                 "WELCOME_FQDN": (
-                    f'{self.config["offspot"]["ap"]["welcome"]}.'
-                    f'{self.config["offspot"]["ap"]["tld"]}'
+                    f"{self.config['offspot']['ap']['welcome']}."
+                    f"{self.config['offspot']['ap']['tld']}"
                 ),
                 "METRICS_LOGS_DIR": str(METRICS_VAR_LOG_PATH_CONT),
             },
@@ -768,7 +768,7 @@ class ConfigBuilder:
         ):
             zim.download_url = (
                 f"{self.kiwix_zim_mirror}"
-                f"{zim.download_url[len(KIWIX_ZIM_LOAD_BALANCER_URL):]}"
+                f"{zim.download_url[len(KIWIX_ZIM_LOAD_BALANCER_URL) :]}"
             )
         if zim not in self.dashboard_entries:
             self.dashboard_entries.append(zim)

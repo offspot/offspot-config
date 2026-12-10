@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [builder] Using reverse-proxy 1.14.1 with health check
 - [builder] Using file-manager 1.5 with health check
 - [builder] Using magoe 1.2 with health check
+- [builder] domains are now lower-cased in builder and thus everywhere
 
 ### Fixed
 
