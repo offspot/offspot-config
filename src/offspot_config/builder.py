@@ -99,9 +99,9 @@ INTERNAL_IMAGES = {
         "fullsize": 154277513,
     },
     "reverse-proxy": {
-        "source": "ghcr.io/offspot/reverse-proxy:1.14.1",
-        "filesize": 123863040,
-        "fullsize": 123790300,
+        "source": "ghcr.io/offspot/reverse-proxy:1.14.2",
+        "filesize": 124805120,
+        "fullsize": 124725204,
     },
     "contentfilter": {
         "source": "ghcr.io/offspot/content-filter:1.2",
