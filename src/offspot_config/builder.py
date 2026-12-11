@@ -89,14 +89,14 @@ INTERNAL_IMAGES = {
         "fullsize": 64461341,
     },
     "kiwix-serve": {
-        "source": "ghcr.io/offspot/kiwix-serve:3.8.2_1",
-        "filesize": 62320640,
-        "fullsize": 62269347,
+        "source": "ghcr.io/offspot/kiwix-serve:3.8.2_2",
+        "filesize": 70225920,
+        "fullsize": 70179835,
     },
     "metrics": {
-        "source": "ghcr.io/offspot/metrics:0.3.1",
-        "filesize": 154378240,
-        "fullsize": 154277513,
+        "source": "ghcr.io/offspot/metrics:0.3.2",
+        "filesize": 166379520,
+        "fullsize": 166275663,
     },
     "reverse-proxy": {
         "source": "ghcr.io/offspot/reverse-proxy:1.14.2",
