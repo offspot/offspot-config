@@ -89,9 +89,9 @@ INTERNAL_IMAGES = {
         "fullsize": 64461341,
     },
     "kiwix-serve": {
-        "source": "ghcr.io/offspot/kiwix-serve:3.8.2_2",
-        "filesize": 70225920,
-        "fullsize": 70179835,
+        "source": "ghcr.io/offspot/kiwix-serve:4.0.0",
+        "filesize": 81438720,
+        "fullsize": 81387507,
     },
     "metrics": {
         "source": "ghcr.io/offspot/metrics:0.3.2",
